@@ -4,10 +4,11 @@ TOS 应用仓库说明：GameAP 的容器化部署与应用中心打包准备。
 
 ## 应用简介
 
-GameAP 是一个可在自有 NAS 上运行的容器应用。
+GameAP 是用于管理专用游戏服务器的自托管控制面板，支持服务器文件、任务和守护进程管理。
 
 - 上游项目：https://gameap.com/
-- Docker 镜像：gameap/gameap:sha-8241180
+- Docker 镜像：gameap/gameap:4.5
+- 官方 Docker 安装：https://docs.gameap.com/install/install_docker.html
 - 项目仓库：https://github.com/waskevin/tnas-app-gameap
 
 ## 双架构支持
@@ -17,19 +18,20 @@ GameAP 是一个可在自有 NAS 上运行的容器应用。
 - linux/amd64（x86_64）
 - linux/arm64（aarch64）
 
-镜像版本固定为 sha-8241180，不使用 latest。发布前应分别在 amd64 与 arm64 节点完成镜像拉取和启动检查。
+镜像版本固定为 4.5，不使用 latest。发布前应分别在 amd64 与 arm64 节点完成镜像拉取和启动检查。
 
 ## Docker 运行示例
 
 ```bash
-docker run -d --name gameap --restart unless-stopped -e TZ=Asia/Shanghai gameap/gameap:sha-8241180
+docker compose up -d
 ```
 
-如应用提供 Web UI，请根据上游文档和镜像暴露端口配置 TOS 应用端口映射；不要直接复用系统保留端口。数据目录应映射到 NAS 应用数据目录，以便升级和备份。
+TOS 将面板 HTTP 端口 8025 映射为 10198，将守护进程 gRPC 端口 31718 映射为 10218。使用 SQLite 时，数据库、证书和面板文件均持久化在 `/var/lib/gameap`。
 
 ## 配置与数据
 
-- 配置项以官方镜像文档为准。
+- 数据目录：`/var/lib/gameap`。
+- 生产部署前必须替换 `AUTH_SECRET` 和 `ENCRYPTION_KEY` 占位值。
 - 不在仓库、镜像或 compose 文件中写入密码、令牌和私钥。
 - 数据卷使用持久化目录，卸载时按用户选择保留或删除。
 
@@ -52,3 +54,4 @@ docker run -d --name gameap --restart unless-stopped -e TZ=Asia/Shanghai gameap/
 - README.md：项目说明与双架构部署说明。
 - pp-metadata.json：镜像、版本和架构元数据。
 - docker-compose.yml：基础容器启动示例。
+
